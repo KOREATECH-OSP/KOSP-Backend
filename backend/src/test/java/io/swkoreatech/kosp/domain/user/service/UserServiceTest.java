@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import java.util.List;
@@ -26,6 +27,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import io.swkoreatech.kosp.common.exception.ExceptionMessage;
 import io.swkoreatech.kosp.common.exception.GlobalException;
 import io.swkoreatech.kosp.common.user.model.User;
 import io.swkoreatech.kosp.common.user.repository.UserRepository;
@@ -36,6 +38,7 @@ import io.swkoreatech.kosp.domain.community.recruit.repository.RecruitApplyRepos
 import io.swkoreatech.kosp.domain.github.repository.GithubUserRepository;
 import io.swkoreatech.kosp.domain.mail.service.EmailVerificationService;
 import io.swkoreatech.kosp.domain.point.repository.PointTransactionRepository;
+import io.swkoreatech.kosp.domain.terms.service.TermsService;
 import io.swkoreatech.kosp.domain.user.dto.request.UserSignupRequest;
 import io.swkoreatech.kosp.domain.user.dto.request.UserUpdateRequest;
 import io.swkoreatech.kosp.domain.user.dto.response.MyApplicationListResponse;
@@ -79,6 +82,9 @@ class UserServiceTest {
     @Mock
     private RabbitTemplate rabbitTemplate;
 
+    @Mock
+    private TermsService termsService;
+
     private SignupToken createSignupToken(boolean emailVerified) {
         return SignupToken.builder()
             .githubId("123")
@@ -100,7 +106,7 @@ class UserServiceTest {
         void throwsException_whenEmailNotVerified() {
             // given
             UserSignupRequest request = new UserSignupRequest(
-                "홍길동", "2024123456", "test@koreatech.ac.kr", "Password1!", null);
+                "홍길동", "2024123456", "test@koreatech.ac.kr", "Password1!", List.of(1L, 2L));
             SignupToken token = createSignupToken(false);
 
             // when & then
@@ -113,7 +119,7 @@ class UserServiceTest {
         void throwsException_whenUserAlreadyExists() {
             // given
             UserSignupRequest request = new UserSignupRequest(
-                "홍길동", "2024123456", "test@koreatech.ac.kr", "Password1!", null);
+                "홍길동", "2024123456", "test@koreatech.ac.kr", "Password1!", List.of(1L, 2L));
             SignupToken token = createSignupToken(true);
             User existingUser = createUser(1L, "기존유저");
 
@@ -123,6 +129,25 @@ class UserServiceTest {
             // when & then
             assertThatThrownBy(() -> userService.signup(request, token))
                 .isInstanceOf(GlobalException.class);
+        }
+
+        @Test
+        @DisplayName("활성 약관 전체에 동의하지 않으면 사용자를 만들기 전에 가입을 거부한다")
+        void throwsException_whenTermsAgreementIncomplete() {
+            // given
+            UserSignupRequest request = new UserSignupRequest(
+                "홍길동", "2024123456", "test@koreatech.ac.kr", "Password1!", List.of(1L));
+            SignupToken token = createSignupToken(true);
+
+            given(termsService.getTermsToAgree(List.of(1L)))
+                .willThrow(new GlobalException(ExceptionMessage.TERMS_AGREEMENT_INCOMPLETE));
+
+            // when & then
+            assertThatThrownBy(() -> userService.signup(request, token))
+                .isInstanceOf(GlobalException.class)
+                .hasMessage(ExceptionMessage.TERMS_AGREEMENT_INCOMPLETE.getMessage());
+            verify(githubUserRepository, never()).findByGithubId(any());
+            verify(userRepository, never()).save(any());
         }
     }
 

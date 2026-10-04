@@ -2,9 +2,12 @@ package io.swkoreatech.kosp.domain.user.dto.request;
 
 import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
 
+import java.util.List;
+
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -15,6 +18,7 @@ import jakarta.validation.constraints.Size;
  * @param kutId 학번 또는 사번
  * @param kutEmail 한국기술교육대학교 이메일
  * @param password 비밀번호
+ * @param termsIds 동의한 약관 ID 목록 (현재 유효한 약관 전체를 포함해야 한다)
  */
 public record UserSignupRequest(
 
@@ -39,7 +43,8 @@ public record UserSignupRequest(
         message = "비밀번호는 영문, 숫자, 특수문자를 포함하여 8자 이상이어야 합니다.")
     String password,
 
-    @Schema(description = "동의한 약관 버전 (선택)", example = "1.0")
-    String termsVersion
+    @Schema(description = "동의한 약관 ID 목록 (현재 유효한 약관 전체)", example = "[1, 2]", requiredMode = REQUIRED)
+    @NotNull(message = "약관 동의는 필수입니다.")
+    List<@NotNull Long> termsIds
 ) {
 }

@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swkoreatech.kosp.common.user.model.User;
 import io.swkoreatech.kosp.domain.terms.api.TermsApi;
 import io.swkoreatech.kosp.domain.terms.dto.request.AgreeTermsRequest;
-import io.swkoreatech.kosp.domain.terms.dto.response.TermsResponse;
+import io.swkoreatech.kosp.domain.terms.dto.response.TermsListResponse;
 import io.swkoreatech.kosp.domain.terms.service.TermsService;
 import io.swkoreatech.kosp.global.security.annotation.Permit;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +24,7 @@ public class TermsController implements TermsApi {
     /** {@inheritDoc} */
     @Override
     @Permit(permitAll = true, name = "terms:get", description = "현재 약관 조회")
-    public ResponseEntity<TermsResponse> getActiveTerms() {
+    public ResponseEntity<TermsListResponse> getActiveTerms() {
         return ResponseEntity.ok(termsService.getActiveTerms());
     }
 

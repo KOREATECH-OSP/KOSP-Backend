@@ -1,5 +1,7 @@
 package io.swkoreatech.kosp.common.terms.repository;
 
+import java.util.Collection;
+
 import org.springframework.data.repository.Repository;
 
 import io.swkoreatech.kosp.common.terms.model.Terms;
@@ -14,4 +16,6 @@ public interface UserTermsAgreementRepository extends Repository<UserTermsAgreem
     UserTermsAgreement save(UserTermsAgreement agreement);
 
     boolean existsByUserAndTerms(User user, Terms terms);
+
+    long countByUserAndTermsIn(User user, Collection<Terms> terms);
 }

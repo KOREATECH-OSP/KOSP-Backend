@@ -70,8 +70,8 @@ public enum ExceptionMessage {
     TITLE_DISPLAY_FORBIDDEN("본인의 칭호만 대표로 설정할 수 있습니다.", HttpStatus.FORBIDDEN),
 
     // Terms System
-    TERMS_NOT_FOUND("현재 유효한 약관을 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
-    TERMS_VERSION_NOT_FOUND("해당 버전의 약관을 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
+    TERMS_AGREEMENT_INCOMPLETE("현재 유효한 약관 전체에 동의해야 합니다.", HttpStatus.BAD_REQUEST),
+    TERMS_NOT_ACTIVE("현재 유효하지 않은 약관이 포함되어 있습니다.", HttpStatus.BAD_REQUEST),
     TERMS_AGREEMENT_REQUIRED("약관 동의가 필요합니다.", HttpStatus.FORBIDDEN),
 
     // Organization System

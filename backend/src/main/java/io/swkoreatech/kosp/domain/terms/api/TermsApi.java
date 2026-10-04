@@ -11,7 +11,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swkoreatech.kosp.common.user.model.User;
 import io.swkoreatech.kosp.domain.terms.dto.request.AgreeTermsRequest;
-import io.swkoreatech.kosp.domain.terms.dto.response.TermsResponse;
+import io.swkoreatech.kosp.domain.terms.dto.response.TermsListResponse;
 import io.swkoreatech.kosp.global.security.annotation.AuthUser;
 import jakarta.validation.Valid;
 
@@ -22,16 +22,15 @@ import jakarta.validation.Valid;
 @RequestMapping("/v1/terms")
 public interface TermsApi {
 
-    @Operation(summary = "현재 약관 조회", description = "현재 유효한 이용약관을 조회합니다.")
+    @Operation(summary = "현재 약관 목록 조회", description = "현재 유효한 약관(종류별 활성 버전) 목록을 조회합니다. 활성 약관이 없으면 빈 목록을 반환합니다.")
     @ApiResponse(responseCode = "200", description = "조회 성공")
-    @ApiResponse(responseCode = "404", description = "활성 약관 없음")
     @GetMapping
-    ResponseEntity<TermsResponse> getActiveTerms();
+    ResponseEntity<TermsListResponse> getActiveTerms();
 
-    @Operation(summary = "약관 동의", description = "지정한 버전의 이용약관에 동의합니다. 이미 동의한 경우 무시됩니다.")
+    @Operation(summary = "약관 동의", description = "현재 유효한 약관 전체에 동의합니다. 이미 동의한 약관은 다시 저장하지 않습니다.")
     @ApiResponse(responseCode = "200", description = "동의 성공")
+    @ApiResponse(responseCode = "400", description = "활성 약관 누락 또는 유효하지 않은 약관 포함")
     @ApiResponse(responseCode = "401", description = "인증 필요")
-    @ApiResponse(responseCode = "404", description = "약관 버전 없음")
     @PostMapping("/agree")
     ResponseEntity<Void> agreeTerms(@AuthUser User user, @Valid @RequestBody AgreeTermsRequest request);
 }

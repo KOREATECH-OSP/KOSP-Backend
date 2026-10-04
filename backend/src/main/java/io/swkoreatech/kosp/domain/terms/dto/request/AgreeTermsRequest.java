@@ -1,17 +1,19 @@
 package io.swkoreatech.kosp.domain.terms.dto.request;
 
+import java.util.List;
+
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * 약관 동의 요청 DTO.
  *
- * @param version 동의할 약관 버전
+ * @param termsIds 동의할 약관 ID 목록 (현재 유효한 약관 전체를 포함해야 한다)
  */
 public record AgreeTermsRequest(
 
-    @Schema(description = "동의할 약관 버전", example = "1.0")
-    @NotBlank(message = "약관 버전은 필수입니다.")
-    String version
+    @Schema(description = "동의할 약관 ID 목록 (현재 유효한 약관 전체)", example = "[1, 2]")
+    @NotNull(message = "약관 ID 목록은 필수입니다.")
+    List<@NotNull Long> termsIds
 ) {
 }

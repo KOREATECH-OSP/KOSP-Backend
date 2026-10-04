@@ -16,6 +16,7 @@ import io.swkoreatech.kosp.common.auth.model.Role;
 import io.swkoreatech.kosp.common.exception.ExceptionMessage;
 import io.swkoreatech.kosp.common.exception.GlobalException;
 import io.swkoreatech.kosp.common.github.model.GithubUser;
+import io.swkoreatech.kosp.common.terms.model.Terms;
 import io.swkoreatech.kosp.common.user.model.User;
 import io.swkoreatech.kosp.common.user.repository.UserRepository;
 import io.swkoreatech.kosp.domain.auth.dto.response.AuthTokenResponse;
@@ -78,6 +79,9 @@ public class UserService {
             throw new GlobalException(ExceptionMessage.EMAIL_NOT_VERIFIED);
         }
 
+        // 1-1. 약관 동의 검증 (활성 약관 전체에 동의하지 않으면 가입 거부)
+        List<Terms> agreedTerms = termsService.getTermsToAgree(request.termsIds());
+
         String kutEmail = token.getKutEmail();
         Long githubId = Long.valueOf(token.getGithubId());
         String encryptedGithubToken = token.getEncryptedGithubToken();
@@ -122,8 +126,8 @@ public class UserService {
             log.info("Published UserSignupEvent for user {} (GitHub: {})", user.getId(), githubUser.getGithubLogin());
         }
 
-        // 7. 약관 동의 저장 (termsVersion이 제공된 경우)
-        termsService.agreeTermsIfProvided(user, request.termsVersion());
+        // 7. 약관 동의 저장
+        termsService.saveAgreements(user, agreedTerms);
 
         emailVerificationService.completeSignupVerification(kutEmail);
         log.info("Redis cleanup completed for email: {}", kutEmail);
