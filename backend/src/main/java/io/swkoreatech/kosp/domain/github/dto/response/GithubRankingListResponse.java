@@ -16,4 +16,14 @@ public record GithubRankingListResponse(
     int page,
     int size
 ) {
+
+    /**
+     * 비로그인 이용자용 응답을 만든다. 각 항목의 이름을 가리고 프로필 이미지를 뺀다.
+     */
+    public GithubRankingListResponse maskedForAnonymous() {
+        List<GithubRankingEntryResponse> maskedRankings = rankings.stream()
+            .map(GithubRankingEntryResponse::masked)
+            .toList();
+        return new GithubRankingListResponse(maskedRankings, totalCount, page, size);
+    }
 }
