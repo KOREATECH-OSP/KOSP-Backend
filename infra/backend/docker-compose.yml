@@ -10,7 +10,9 @@ services:
       - .env
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:8080/actuator/health" ]
+      # amazoncorretto:17-alpine 에는 curl 이 없어 항상 unhealthy 로 표시됐다.
+      # alpine 기본(busybox)에 있는 wget 으로 GET 요청한다. 앱이 DOWN 이면 503 → 실패로 잡힌다.
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/actuator/health" ]
       interval: 30s
       timeout: 10s
       retries: 5
