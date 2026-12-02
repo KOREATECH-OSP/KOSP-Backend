@@ -86,6 +86,9 @@ aws:
     bucket: ${AWS_S3_BUCKET}
     custom_domain: ${AWS_S3_CUSTOM_DOMAIN}
 
+analytics:
+  hmac-secret: ${ANALYTICS_HMAC_SECRET}
+
 jwt:
   secret-key: ${JWT_SECRET_KEY}
   expiration:
