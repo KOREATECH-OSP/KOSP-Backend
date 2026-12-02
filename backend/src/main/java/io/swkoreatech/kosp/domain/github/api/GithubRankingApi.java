@@ -30,11 +30,12 @@ public interface GithubRankingApi {
      */
     @Operation(
         summary = "GitHub 기여 점수 전체 랭킹 조회",
-        description = "전체 기간 GitHub 활동·다양성·영향력 점수 기반으로 산정된 전체 랭킹을 조회합니다."
+        description = "전체 기간 GitHub 활동·다양성·영향력 점수 기반으로 산정된 전체 랭킹을 조회합니다. 비로그인 상태에서는 이름 일부를 가리고 프로필 이미지를 제외합니다."
     )
     @GetMapping("/rankings")
     ResponseEntity<GithubRankingListResponse> getRankings(
-        @PageableDefault(size = 50) Pageable pageable
+        @PageableDefault(size = 50) Pageable pageable,
+        @AuthUser User viewer
     );
 
     /**
