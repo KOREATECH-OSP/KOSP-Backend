@@ -42,7 +42,7 @@ public class AnalyticsExportService {
 
     private static final String HMAC_ALGORITHM = "HmacSHA256";
 
-    @Value("${aws.s3.bucket}")
+    @Value("${analytics.s3.bucket}")
     private String bucket;
 
     @Value("${analytics.hmac-secret}")

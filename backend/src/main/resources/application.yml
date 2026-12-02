@@ -88,6 +88,8 @@ aws:
 
 analytics:
   hmac-secret: ${ANALYTICS_HMAC_SECRET}
+  s3:
+    bucket: ${AWS_ANALYTICS_S3_BUCKET}
 
 jwt:
   secret-key: ${JWT_SECRET_KEY}
