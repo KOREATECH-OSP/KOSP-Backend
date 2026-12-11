@@ -3,8 +3,10 @@ package io.swkoreatech.kosp.domain.admin.analytics.service;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +16,7 @@ import io.swkoreatech.kosp.domain.admin.analytics.dto.response.DailyAnalyticsRes
 import io.swkoreatech.kosp.domain.admin.analytics.dto.response.MonthlyAnalyticsResponse;
 import io.swkoreatech.kosp.domain.admin.analytics.dto.response.MonthlyAnalyticsResponse.MonthlyEntry;
 import io.swkoreatech.kosp.domain.analytics.repository.UserDailyVisitRepository;
+import io.swkoreatech.kosp.domain.analytics.service.AnalyticsAthenaService;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -25,7 +28,11 @@ public class AdminAnalyticsService {
     private static final int MAX_DAILY_RANGE_DAYS = 90;
     private static final int MAX_MONTHLY_RANGE_MONTHS = 24;
 
+    @Value("${analytics.db-retention-months:3}")
+    private int dbRetentionMonths;
+
     private final UserDailyVisitRepository userDailyVisitRepository;
+    private final AnalyticsAthenaService analyticsAthenaService;
 
     public AnalyticsSummaryResponse getSummary() {
         LocalDate today = LocalDate.now(KST);
@@ -48,15 +55,28 @@ public class AdminAnalyticsService {
             effectiveFrom = effectiveTo.minusDays(MAX_DAILY_RANGE_DAYS);
         }
 
-        List<Object[]> rows = userDailyVisitRepository.findDailyDauBetween(effectiveFrom, effectiveTo);
-        List<DailyEntry> data = rows.stream()
-            .map(row -> new DailyEntry(
-                ((java.sql.Date) row[0]).toLocalDate(),
-                ((Number) row[1]).longValue()
-            ))
-            .toList();
+        // dbCutoff 이전 날짜 → S3 (Athena), 이후 → DB
+        LocalDate dbCutoff = LocalDate.now(KST).minusMonths(dbRetentionMonths);
 
-        return new DailyAnalyticsResponse(data);
+        List<DailyEntry> result = new ArrayList<>();
+
+        if (effectiveFrom.isBefore(dbCutoff)) {
+            LocalDate athenaTo = effectiveTo.isBefore(dbCutoff) ? effectiveTo : dbCutoff.minusDays(1);
+            result.addAll(analyticsAthenaService.queryDailyDau(effectiveFrom, athenaTo));
+        }
+
+        LocalDate dbFrom = effectiveFrom.isBefore(dbCutoff) ? dbCutoff : effectiveFrom;
+        if (!dbFrom.isAfter(effectiveTo)) {
+            List<Object[]> rows = userDailyVisitRepository.findDailyDauBetween(dbFrom, effectiveTo);
+            rows.stream()
+                .map(row -> new DailyEntry(
+                    ((java.sql.Date) row[0]).toLocalDate(),
+                    ((Number) row[1]).longValue()
+                ))
+                .forEach(result::add);
+        }
+
+        return new DailyAnalyticsResponse(result);
     }
 
     public MonthlyAnalyticsResponse getMonthlyStats(YearMonth from, YearMonth to) {
@@ -67,17 +87,30 @@ public class AdminAnalyticsService {
             effectiveFrom = effectiveTo.minusMonths(MAX_MONTHLY_RANGE_MONTHS);
         }
 
-        List<Object[]> rows = userDailyVisitRepository.findMonthlyMauBetween(
-            effectiveFrom.atDay(1),
-            effectiveTo.atEndOfMonth()
-        );
-        List<MonthlyEntry> data = rows.stream()
-            .map(row -> new MonthlyEntry(
-                ((java.sql.Date) row[0]).toLocalDate(),
-                ((Number) row[1]).longValue()
-            ))
-            .toList();
+        // dbCutoff 이전 월 → S3 (Athena), 이후 → DB
+        YearMonth dbCutoff = YearMonth.now(KST).minusMonths(dbRetentionMonths);
 
-        return new MonthlyAnalyticsResponse(data);
+        List<MonthlyEntry> result = new ArrayList<>();
+
+        if (effectiveFrom.isBefore(dbCutoff)) {
+            YearMonth athenaTo = effectiveTo.isBefore(dbCutoff) ? effectiveTo : dbCutoff.minusMonths(1);
+            result.addAll(analyticsAthenaService.queryMonthlyMau(effectiveFrom, athenaTo));
+        }
+
+        YearMonth dbFrom = effectiveFrom.isBefore(dbCutoff) ? dbCutoff : effectiveFrom;
+        if (!dbFrom.isAfter(effectiveTo)) {
+            List<Object[]> rows = userDailyVisitRepository.findMonthlyMauBetween(
+                dbFrom.atDay(1),
+                effectiveTo.atEndOfMonth()
+            );
+            rows.stream()
+                .map(row -> new MonthlyEntry(
+                    ((java.sql.Date) row[0]).toLocalDate(),
+                    ((Number) row[1]).longValue()
+                ))
+                .forEach(result::add);
+        }
+
+        return new MonthlyAnalyticsResponse(result);
     }
 }

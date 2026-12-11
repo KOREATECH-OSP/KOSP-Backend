@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import io.swkoreatech.kosp.domain.analytics.model.AnalyticsExportJob;
 import io.swkoreatech.kosp.domain.analytics.repository.AnalyticsExportJobRepository;
 import io.swkoreatech.kosp.domain.analytics.service.AnalyticsExportService;
+import io.swkoreatech.kosp.domain.analytics.service.AnalyticsRetentionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -19,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
  * <ul>
  *   <li>매일 00:10 KST: 전날 방문자 데이터를 S3에 내보낸다.</li>
  *   <li>매일 01:00 KST: FAILED 상태 잡을 재시도한다.</li>
+ *   <li>매달 1일 03:00 KST: S3 export 성공 확인된 오래된 방문 기록을 DB에서 삭제한다.</li>
  * </ul>
  */
 @Slf4j
@@ -30,6 +32,7 @@ public class AnalyticsExportScheduler {
 
     private final AnalyticsExportService analyticsExportService;
     private final AnalyticsExportJobRepository analyticsExportJobRepository;
+    private final AnalyticsRetentionService analyticsRetentionService;
 
     @Scheduled(cron = "0 10 0 * * *", zone = "Asia/Seoul")
     public void exportYesterday() {
@@ -48,5 +51,11 @@ public class AnalyticsExportScheduler {
         for (AnalyticsExportJob job : failedJobs) {
             analyticsExportService.export(job.getVisitDate());
         }
+    }
+
+    @Scheduled(cron = "0 0 3 1 * *", zone = "Asia/Seoul")
+    public void purgeExpiredVisits() {
+        log.info("[Analytics Scheduler] DB 보관 기간 초과 방문 기록 삭제 시작");
+        analyticsRetentionService.purgeExpiredVisits();
     }
 }

@@ -55,4 +55,9 @@ public interface UserDailyVisitRepository extends JpaRepository<UserDailyVisit, 
 
     // S3 내보내기용: 특정 날짜 방문 목록 전체 조회
     List<UserDailyVisit> findAllById_VisitDate(LocalDate visitDate);
+
+    // DB 정리용: S3 내보내기 완료 날짜의 방문 기록 삭제
+    @Modifying
+    @Query("DELETE FROM UserDailyVisit v WHERE v.id.visitDate IN :dates")
+    int deleteAllByVisitDateIn(@Param("dates") List<LocalDate> dates);
 }

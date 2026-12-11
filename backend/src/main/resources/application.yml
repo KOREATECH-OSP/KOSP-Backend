@@ -90,6 +90,11 @@ analytics:
   hmac-secret: ${ANALYTICS_HMAC_SECRET}
   s3:
     bucket: ${AWS_ANALYTICS_S3_BUCKET}
+  athena:
+    database: ${ANALYTICS_ATHENA_DATABASE:kosp_analytics}
+    table: visitors
+    output-bucket: ${AWS_ANALYTICS_S3_BUCKET}
+  db-retention-months: 3
 
 jwt:
   secret-key: ${JWT_SECRET_KEY}
