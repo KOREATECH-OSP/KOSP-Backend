@@ -18,7 +18,9 @@ import io.swkoreatech.kosp.domain.admin.analytics.dto.response.MonthlyAnalyticsR
 import io.swkoreatech.kosp.domain.analytics.repository.UserDailyVisitRepository;
 import io.swkoreatech.kosp.domain.analytics.service.AnalyticsAthenaService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -62,7 +64,11 @@ public class AdminAnalyticsService {
 
         if (effectiveFrom.isBefore(dbCutoff)) {
             LocalDate athenaTo = effectiveTo.isBefore(dbCutoff) ? effectiveTo : dbCutoff.minusDays(1);
-            result.addAll(analyticsAthenaService.queryDailyDau(effectiveFrom, athenaTo));
+            try {
+                result.addAll(analyticsAthenaService.queryDailyDau(effectiveFrom, athenaTo));
+            } catch (Exception e) {
+                log.warn("[Analytics] Athena 일별 DAU 조회 실패, 건너뜀: {}", e.getMessage());
+            }
         }
 
         LocalDate dbFrom = effectiveFrom.isBefore(dbCutoff) ? dbCutoff : effectiveFrom;
@@ -94,7 +100,11 @@ public class AdminAnalyticsService {
 
         if (effectiveFrom.isBefore(dbCutoff)) {
             YearMonth athenaTo = effectiveTo.isBefore(dbCutoff) ? effectiveTo : dbCutoff.minusMonths(1);
-            result.addAll(analyticsAthenaService.queryMonthlyMau(effectiveFrom, athenaTo));
+            try {
+                result.addAll(analyticsAthenaService.queryMonthlyMau(effectiveFrom, athenaTo));
+            } catch (Exception e) {
+                log.warn("[Analytics] Athena 월별 MAU 조회 실패, 건너뜀: {}", e.getMessage());
+            }
         }
 
         YearMonth dbFrom = effectiveFrom.isBefore(dbCutoff) ? dbCutoff : effectiveFrom;
