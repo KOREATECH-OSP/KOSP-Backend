@@ -9,6 +9,7 @@ import io.swkoreatech.kosp.domain.github.api.GithubRankingApi;
 import io.swkoreatech.kosp.domain.github.dto.response.GithubRankingListResponse;
 import io.swkoreatech.kosp.domain.github.dto.response.MyGithubRankingResponse;
 import io.swkoreatech.kosp.domain.github.service.GithubRankingService;
+import io.swkoreatech.kosp.global.security.annotation.Permit;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -23,6 +24,7 @@ public class GithubRankingController implements GithubRankingApi {
 
     /** {@inheritDoc} */
     @Override
+    @Permit(permitAll = true, description = "GitHub 랭킹 목록 조회")
     public ResponseEntity<GithubRankingListResponse> getRankings(Pageable pageable, User viewer) {
         GithubRankingListResponse response = githubRankingService.getRankings(pageable);
         // 비로그인(viewer == null)이면 이름을 가리고 프로필 이미지를 뺀다. 공개범위: 로그인 회원
@@ -31,6 +33,7 @@ public class GithubRankingController implements GithubRankingApi {
 
     /** {@inheritDoc} */
     @Override
+    @Permit(description = "내 GitHub 랭킹 조회")
     public ResponseEntity<MyGithubRankingResponse> getMyRanking(User user) {
         return ResponseEntity.ok(githubRankingService.getMyRanking(user));
     }
