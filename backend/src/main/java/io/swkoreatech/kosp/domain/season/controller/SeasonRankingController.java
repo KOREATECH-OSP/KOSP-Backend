@@ -23,14 +23,14 @@ public class SeasonRankingController implements SeasonRankingApi {
 
     /** {@inheritDoc} */
     @Override
-    public ResponseEntity<SeasonRankingListResponse> getCurrentRankings(Pageable pageable) {
-        return ResponseEntity.ok(seasonRankingService.getRankings(pageable));
+    public ResponseEntity<SeasonRankingListResponse> getCurrentRankings(Pageable pageable, User viewer) {
+        return ResponseEntity.ok(maskForAnonymous(seasonRankingService.getRankings(pageable), viewer));
     }
 
     /** {@inheritDoc} */
     @Override
-    public ResponseEntity<SeasonRankingListResponse> getRankingsBySeason(Long seasonId, Pageable pageable) {
-        return ResponseEntity.ok(seasonRankingService.getRankingsBySeason(seasonId, pageable));
+    public ResponseEntity<SeasonRankingListResponse> getRankingsBySeason(Long seasonId, Pageable pageable, User viewer) {
+        return ResponseEntity.ok(maskForAnonymous(seasonRankingService.getRankingsBySeason(seasonId, pageable), viewer));
     }
 
     /** {@inheritDoc} */
@@ -43,5 +43,10 @@ public class SeasonRankingController implements SeasonRankingApi {
     @Override
     public ResponseEntity<MySeasonRankingResponse> getMyRankingBySeason(Long seasonId, User user) {
         return ResponseEntity.ok(seasonRankingService.getMyRankingBySeason(seasonId, user));
+    }
+
+    /** 비로그인(viewer == null)이면 이름을 가리고 프로필 이미지를 뺀다. 공개범위: 로그인 회원 */
+    private SeasonRankingListResponse maskForAnonymous(SeasonRankingListResponse response, User viewer) {
+        return viewer == null ? response.maskedForAnonymous() : response;
     }
 }

@@ -40,4 +40,14 @@ public record SeasonRankingListResponse(
             pageResult.getSize()
         );
     }
+
+    /**
+     * 비로그인 이용자용 응답을 만든다. 각 항목의 이름을 가리고 프로필 이미지를 뺀다.
+     */
+    public SeasonRankingListResponse maskedForAnonymous() {
+        List<SeasonRankingEntryResponse> maskedRankings = rankings.stream()
+            .map(SeasonRankingEntryResponse::masked)
+            .toList();
+        return new SeasonRankingListResponse(seasonName, endDate, maskedRankings, totalCount, page, size);
+    }
 }

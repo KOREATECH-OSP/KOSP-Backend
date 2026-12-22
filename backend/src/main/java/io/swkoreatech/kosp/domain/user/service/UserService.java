@@ -122,8 +122,9 @@ public class UserService {
             log.info("Published UserSignupEvent for user {} (GitHub: {})", user.getId(), githubUser.getGithubLogin());
         }
 
-        // 7. 약관 동의 저장 (termsVersion이 제공된 경우)
+        // 7. 약관 동의 저장 (termsVersion 은 기존 프론트, termsIds 는 약관 2종 프론트)
         termsService.agreeTermsIfProvided(user, request.termsVersion());
+        termsService.agreeActiveTermsIfProvided(user, request.termsIds());
 
         emailVerificationService.completeSignupVerification(kutEmail);
         log.info("Redis cleanup completed for email: {}", kutEmail);

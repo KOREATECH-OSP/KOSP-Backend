@@ -23,8 +23,10 @@ public class GithubRankingController implements GithubRankingApi {
 
     /** {@inheritDoc} */
     @Override
-    public ResponseEntity<GithubRankingListResponse> getRankings(Pageable pageable) {
-        return ResponseEntity.ok(githubRankingService.getRankings(pageable));
+    public ResponseEntity<GithubRankingListResponse> getRankings(Pageable pageable, User viewer) {
+        GithubRankingListResponse response = githubRankingService.getRankings(pageable);
+        // 비로그인(viewer == null)이면 이름을 가리고 프로필 이미지를 뺀다. 공개범위: 로그인 회원
+        return ResponseEntity.ok(viewer == null ? response.maskedForAnonymous() : response);
     }
 
     /** {@inheritDoc} */

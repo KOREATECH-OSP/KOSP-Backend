@@ -13,3 +13,11 @@ spring:
 logging:
   level:
     root: WARN
+
+# 운영에서는 API 문서(Swagger UI, OpenAPI JSON)를 공개하지 않는다.
+# 열려 있으면 모든 엔드포인트와 요청·응답 형식이 외부에 그대로 노출된다.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
