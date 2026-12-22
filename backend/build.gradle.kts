@@ -53,7 +53,8 @@ dependencies {
     runtimeOnly(libs.jjwt.jackson)
 
     runtimeOnly(libs.postgresql)
-    runtimeOnly(libs.h2database)
+    // H2 는 테스트(application-test.yml)에서만 쓴다. 운영 클래스패스에 두지 않는다 (12월 API 보안 권고 대응).
+    testRuntimeOnly(libs.h2database)
 
     compileOnly(libs.lombok)
 
