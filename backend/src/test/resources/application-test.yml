@@ -10,6 +10,16 @@ aws:
     bucket: test-kosp
     custom_domain: test-domain.example.com
 
+# 접속 통계(analytics) — application.yml 이 기본값 없는 환경변수를 요구해서
+# 테스트에서 컨텍스트 로드가 실패했다 (ANALYTICS_HMAC_SECRET, AWS_ANALYTICS_S3_BUCKET).
+analytics:
+  hmac-secret: test-analytics-hmac-secret
+  s3:
+    bucket: test-kosp-analytics
+  athena:
+    database: test_kosp_analytics
+    output-bucket: test-kosp-analytics
+
 jwt:
   secret-key: testsecretkey1234567890testsecretkey1234567890testsecretkey1234567890
   expiration:
