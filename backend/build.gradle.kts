@@ -36,6 +36,7 @@ dependencies {
 
     implementation(libs.awssdk.ses)
     implementation(libs.awssdk.s3)
+    implementation(libs.awssdk.athena)
 
     implementation(libs.jsoup)  // HTML 파싱용
 
