@@ -12,6 +12,7 @@ import io.swkoreatech.kosp.domain.github.dto.response.GithubOverallHistoryRespon
 import io.swkoreatech.kosp.domain.github.dto.response.GithubRecentActivityResponse;
 import io.swkoreatech.kosp.domain.github.dto.response.GlobalStatisticsResponse;
 import io.swkoreatech.kosp.domain.github.service.GithubStatisticsService;
+import io.swkoreatech.kosp.global.security.annotation.Permit;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -26,30 +27,35 @@ public class GithubController implements GithubApi {
 
     /** {@inheritDoc} */
     @Override
+    @Permit(permitAll = true, description = "사용자 최근 GitHub 활동 조회")
     public ResponseEntity<List<GithubRecentActivityResponse>> getRecentActivity(Long userId) {
         return ResponseEntity.ok(statisticsService.getRecentActivity(userId));
     }
 
     /** {@inheritDoc} */
     @Override
+    @Permit(permitAll = true, description = "사용자 GitHub 전체 기여 이력 조회")
     public ResponseEntity<GithubOverallHistoryResponse> getOverallHistory(Long userId) {
         return ResponseEntity.ok(statisticsService.getOverallHistory(userId));
     }
 
     /** {@inheritDoc} */
     @Override
+    @Permit(permitAll = true, description = "사용자 GitHub 기여 비교 조회")
     public ResponseEntity<GithubContributionComparisonResponse> getComparison(Long userId) {
         return ResponseEntity.ok(statisticsService.getComparison(userId));
     }
 
     /** {@inheritDoc} */
     @Override
+    @Permit(permitAll = true, description = "사용자 GitHub 기여 점수 조회")
     public ResponseEntity<GithubContributionScoreResponse> getScore(Long userId) {
         return ResponseEntity.ok(statisticsService.getScore(userId));
     }
 
     /** {@inheritDoc} */
     @Override
+    @Permit(permitAll = true, description = "GitHub 전체 통계 조회")
     public ResponseEntity<GlobalStatisticsResponse> getGlobalStatistics(Long userId) {
         return ResponseEntity.ok(statisticsService.getGlobalStatistics());
     }
