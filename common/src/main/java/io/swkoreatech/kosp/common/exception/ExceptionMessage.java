@@ -74,6 +74,8 @@ public enum ExceptionMessage {
     TERMS_VERSION_NOT_FOUND("해당 버전의 약관을 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
     TERMS_VERSION_AMBIGUOUS("같은 버전의 약관이 여러 종류에 존재해 특정할 수 없습니다.", HttpStatus.CONFLICT),
     TERMS_AGREEMENT_REQUIRED("약관 동의가 필요합니다.", HttpStatus.FORBIDDEN),
+    TERMS_AGREEMENT_INCOMPLETE("현재 유효한 약관 전체에 동의해야 합니다.", HttpStatus.BAD_REQUEST),
+    TERMS_NOT_ACTIVE("현재 유효하지 않은 약관입니다.", HttpStatus.BAD_REQUEST),
 
     // Organization System
     ORGANIZATION_NOT_FOUND("조직을 찾을 수 없습니다.", HttpStatus.NOT_FOUND),

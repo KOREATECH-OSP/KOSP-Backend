@@ -25,24 +25,26 @@ public interface SeasonRankingApi {
     /**
      * 현재 활성 시즌의 전체 랭킹을 조회한다 (비로그인 공개).
      */
-    @Operation(summary = "현재 시즌 전체 랭킹 조회", description = "현재 활성 시즌의 전체 랭킹을 조회합니다. 비로그인 상태에서도 조회 가능합니다.")
+    @Operation(summary = "현재 시즌 전체 랭킹 조회", description = "현재 활성 시즌의 전체 랭킹을 조회합니다. 비로그인 상태에서도 조회 가능합니다. 비로그인 상태에서는 이름 일부를 가리고 프로필 이미지를 제외합니다.")
     @ApiResponse(responseCode = "200", description = "조회 성공")
     @ApiResponse(responseCode = "404", description = "활성 시즌 없음")
     @GetMapping("/current/rankings")
     ResponseEntity<SeasonRankingListResponse> getCurrentRankings(
-        @PageableDefault(size = 50) Pageable pageable
+        @PageableDefault(size = 50) Pageable pageable,
+        @AuthUser User viewer
     );
 
     /**
      * 특정 시즌의 전체 랭킹을 조회한다 (비로그인 공개).
      */
-    @Operation(summary = "특정 시즌 전체 랭킹 조회", description = "특정 시즌의 전체 랭킹을 조회합니다.")
+    @Operation(summary = "특정 시즌 전체 랭킹 조회", description = "특정 시즌의 전체 랭킹을 조회합니다. 비로그인 상태에서는 이름 일부를 가리고 프로필 이미지를 제외합니다.")
     @ApiResponse(responseCode = "200", description = "조회 성공")
     @ApiResponse(responseCode = "404", description = "시즌을 찾을 수 없음")
     @GetMapping("/{seasonId}/rankings")
     ResponseEntity<SeasonRankingListResponse> getRankingsBySeason(
         @PathVariable Long seasonId,
-        @PageableDefault(size = 50) Pageable pageable
+        @PageableDefault(size = 50) Pageable pageable,
+        @AuthUser User viewer
     );
 
     /**

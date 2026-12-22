@@ -52,7 +52,9 @@ class TermsTypeMigrationTest {
         // V40 이전에 이미 쌓여 있던 과거 버전 약관 (V8 시드 '1.0' 은 활성 상태로 존재)
         jdbc.update("INSERT INTO terms (created_at, updated_at, version, content, is_active) "
             + "VALUES (NOW(), NOW(), '0.9', 'old', FALSE)");
-        flyway(dataSource, "latest").migrate();
+        // V40 만 검증한다. 이후 마이그레이션(V41 약관 v1.1, V42 개인정보 동의)이 넣는 행은
+        // TermsContentMigrationTest 에서 따로 검증한다.
+        flyway(dataSource, "40").migrate();
 
         baselineCount = count();
         printTerms("V40 적용 직후");
