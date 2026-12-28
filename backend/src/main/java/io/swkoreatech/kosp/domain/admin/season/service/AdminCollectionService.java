@@ -87,8 +87,12 @@ public class AdminCollectionService {
             jdbcTemplate.queryForList(FAILED_USER_IDS_QUERY, Long.class)
         );
 
+        List<Long> userIds = scores.stream()
+            .map(score -> score.getUser().getId())
+            .toList();
+
         Map<Long, Long> commitCountByUserId = seasonCommitRepository
-            .countCommitsPerUserBetween(seasonStart, seasonEnd)
+            .countCommitsPerUserBetween(userIds, seasonStart, seasonEnd)
             .stream()
             .collect(Collectors.toMap(
                 SeasonCommitRepository.UserCommitCount::_id,

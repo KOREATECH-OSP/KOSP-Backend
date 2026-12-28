@@ -20,12 +20,13 @@ public interface SeasonCommitRepository extends MongoRepository<SeasonCommitDocu
 
     /**
      * 기간 내 userId별 커밋 수를 한 번에 집계한다 (목록 조회용).
+     * userId 조건을 먼저 걸어 기존 user_repo_idx 인덱스를 활용한다.
      */
     @Aggregation(pipeline = {
-        "{ $match: { authoredAt: { $gte: ?0, $lt: ?1 } } }",
+        "{ $match: { userId: { $in: ?0 }, authoredAt: { $gte: ?1, $lt: ?2 } } }",
         "{ $group: { _id: '$userId', count: { $sum: 1 } } }"
     })
-    List<UserCommitCount> countCommitsPerUserBetween(Instant start, Instant end);
+    List<UserCommitCount> countCommitsPerUserBetween(List<Long> userIds, Instant start, Instant end);
 
     record UserCommitCount(Long _id, long count) {}
 }
