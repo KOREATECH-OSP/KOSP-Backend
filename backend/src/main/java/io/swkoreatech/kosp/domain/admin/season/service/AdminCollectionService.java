@@ -87,8 +87,16 @@ public class AdminCollectionService {
             jdbcTemplate.queryForList(FAILED_USER_IDS_QUERY, Long.class)
         );
 
+        Map<Long, Long> commitCountByUserId = seasonCommitRepository
+            .countCommitsPerUserBetween(seasonStart, seasonEnd)
+            .stream()
+            .collect(Collectors.toMap(
+                SeasonCommitRepository.UserCommitCount::_id,
+                SeasonCommitRepository.UserCommitCount::count
+            ));
+
         List<CollectionStatusResponse> responses = scores.stream()
-            .map(score -> toResponse(score, seasonStart, seasonEnd, collectingUserIds, failedUserIds))
+            .map(score -> toResponse(score, commitCountByUserId, collectingUserIds, failedUserIds))
             .toList();
 
         return new CollectionStatusListResponse(responses);
@@ -221,7 +229,7 @@ public class AdminCollectionService {
     }
 
     private CollectionStatusResponse toResponse(
-        SeasonRankingScore score, Instant seasonStart, Instant seasonEnd,
+        SeasonRankingScore score, Map<Long, Long> commitCountByUserId,
         Set<Long> collectingUserIds, Set<Long> failedUserIds
     ) {
         User user = score.getUser();
@@ -230,12 +238,7 @@ public class AdminCollectionService {
         String githubLogin = githubUser != null ? githubUser.getGithubLogin() : null;
         LocalDateTime lastCrawling = githubUser != null ? githubUser.getLastCrawling() : null;
 
-        long commitCount = 0;
-        if (githubUser != null) {
-            commitCount = seasonCommitRepository
-                .findByUserIdAndAuthoredAtBetween(user.getId(), seasonStart, seasonEnd)
-                .size();
-        }
+        long commitCount = commitCountByUserId.getOrDefault(user.getId(), 0L);
 
         CollectionStatus status;
         if (collectingUserIds.contains(user.getId())) {

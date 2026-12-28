@@ -9,6 +9,7 @@ import io.swkoreatech.kosp.domain.season.api.SeasonRankingApi;
 import io.swkoreatech.kosp.domain.season.dto.response.MySeasonRankingResponse;
 import io.swkoreatech.kosp.domain.season.dto.response.SeasonRankingListResponse;
 import io.swkoreatech.kosp.domain.season.service.SeasonRankingService;
+import io.swkoreatech.kosp.global.security.annotation.Permit;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -23,24 +24,28 @@ public class SeasonRankingController implements SeasonRankingApi {
 
     /** {@inheritDoc} */
     @Override
+    @Permit(permitAll = true, description = "현재 시즌 랭킹 조회")
     public ResponseEntity<SeasonRankingListResponse> getCurrentRankings(Pageable pageable, User viewer) {
         return ResponseEntity.ok(maskForAnonymous(seasonRankingService.getRankings(pageable), viewer));
     }
 
     /** {@inheritDoc} */
     @Override
+    @Permit(permitAll = true, description = "특정 시즌 랭킹 조회")
     public ResponseEntity<SeasonRankingListResponse> getRankingsBySeason(Long seasonId, Pageable pageable, User viewer) {
         return ResponseEntity.ok(maskForAnonymous(seasonRankingService.getRankingsBySeason(seasonId, pageable), viewer));
     }
 
     /** {@inheritDoc} */
     @Override
+    @Permit(description = "현재 시즌 내 랭킹 조회")
     public ResponseEntity<MySeasonRankingResponse> getMyCurrentRanking(User user) {
         return ResponseEntity.ok(seasonRankingService.getMyRanking(user));
     }
 
     /** {@inheritDoc} */
     @Override
+    @Permit(description = "특정 시즌 내 랭킹 조회")
     public ResponseEntity<MySeasonRankingResponse> getMyRankingBySeason(Long seasonId, User user) {
         return ResponseEntity.ok(seasonRankingService.getMyRankingBySeason(seasonId, user));
     }
