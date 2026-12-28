@@ -20,6 +20,7 @@ import lombok.Getter;
 @Document(collection = "github_commits")
 @CompoundIndex(name = "user_repo_idx", def = "{'userId': 1, 'repositoryName': 1}")
 @CompoundIndex(name = "unique_commit_idx", def = "{'userId': 1, 'repositoryName': 1, 'sha': 1}", unique = true)
+@CompoundIndex(name = "user_authored_idx", def = "{'userId': 1, 'authoredAt': 1}")
 public class CommitDocument {
 
     @Id

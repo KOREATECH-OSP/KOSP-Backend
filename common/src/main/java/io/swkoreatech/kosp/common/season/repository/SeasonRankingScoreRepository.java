@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
 import io.swkoreatech.kosp.common.exception.ExceptionMessage;
@@ -24,6 +25,7 @@ public interface SeasonRankingScoreRepository extends Repository<SeasonRankingSc
 
     Optional<SeasonRankingScore> findBySeasonAndUser(Season season, User user);
 
+    @Query("SELECT s FROM SeasonRankingScore s JOIN FETCH s.user u LEFT JOIN FETCH u.githubUser WHERE s.season = :season")
     List<SeasonRankingScore> findAllBySeason(Season season);
 
     Page<SeasonRankingScore> findAllBySeasonOrderByTotalScoreDescRankInSeasonAsc(Season season, Pageable pageable);
