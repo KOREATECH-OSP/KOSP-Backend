@@ -3,6 +3,7 @@ package io.swkoreatech.kosp.domain.season.mongo;
 import java.time.Instant;
 import java.util.List;
 
+import org.springframework.data.mongodb.repository.Aggregation;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 /**
@@ -13,8 +14,18 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 public interface SeasonCommitRepository extends MongoRepository<SeasonCommitDocument, String> {
 
     /**
-     * 특정 사용자의 기간 내 커밋 목록을 조회한다 (일별 cap 계산용).
+     * 특정 사용자의 기간 내 커밋 목록을 조회한다 (레포별 상세 조회용).
      */
     List<SeasonCommitDocument> findByUserIdAndAuthoredAtBetween(Long userId, Instant start, Instant end);
 
+    /**
+     * 기간 내 userId별 커밋 수를 한 번에 집계한다 (목록 조회용).
+     */
+    @Aggregation(pipeline = {
+        "{ $match: { authoredAt: { $gte: ?0, $lt: ?1 } } }",
+        "{ $group: { _id: '$userId', count: { $sum: 1 } } }"
+    })
+    List<UserCommitCount> countCommitsPerUserBetween(Instant start, Instant end);
+
+    record UserCommitCount(Long _id, long count) {}
 }
